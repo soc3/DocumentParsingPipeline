@@ -1,0 +1,33 @@
+spring:
+  application.name: secure-document-parser
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/docparser}
+    username: ${DATABASE_USER:docparser}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+    properties.hibernate.jdbc.time_zone: UTC
+  servlet.multipart:
+    max-file-size: ${app.upload.max-size}
+    max-request-size: ${app.upload.max-size}
+server:
+  port: ${SERVER_PORT:8080}
+management.endpoints.web.exposure.include: health,info,metrics,prometheus
+app:
+  upload.max-size: ${APP_MAX_UPLOAD_SIZE:25MB}
+  storage.root: ${STORAGE_ROOT:./data}
+  retention.days: ${RETENTION_DAYS:30}
+  vault.encryption-key: ${VAULT_ENCRYPTION_KEY:}
+  processing.poll-interval-ms: ${PROCESSING_POLL_INTERVAL_MS:1000}
+  processing.stage-timeout-ms: ${PROCESSING_STAGE_TIMEOUT_MS:900000}
+  processing.max-attempts: ${PROCESSING_MAX_ATTEMPTS:4}
+  processing.retry-delays-seconds: ${PROCESSING_RETRY_DELAYS_SECONDS:5,15,45,120}
+  llm.timeout-ms: ${LLM_TIMEOUT_MS:60000}
+
+app.classification.eb-keywords: BESCOM,TANGEDCO,MSEDCL,TSSPDCL,electricity bill,consumer no,units consumed
+app.classification.structured-extensions: .csv,.xlsx,.xls,.json
+app.classification.sale-deed-keywords: sale deed,consideration amount,sub registrar,vendor,purchaser,schedule of property
+app.classification.public-notice-keywords: government order,notification,circular,tariff order,guideline value
+app.redaction.masked-types: PAN,AADHAAR,PHONE,PINCODE,IFSC,consumer_number
+app.classification.eb-boards: BESCOM,TANGEDCO,MSEDCL,TSSPDCL

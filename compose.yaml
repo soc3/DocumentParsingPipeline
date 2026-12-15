@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-docparser}
+      POSTGRES_USER: ${DATABASE_USER:-docparser}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+    volumes: [ "postgres-data:/var/lib/postgresql/data" ]
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DATABASE_USER:-docparser} -d ${DATABASE_NAME:-docparser}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DATABASE_NAME:-docparser}
+      DATABASE_USER: ${DATABASE_USER:-docparser}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      VAULT_ENCRYPTION_KEY: ${VAULT_ENCRYPTION_KEY:?Set VAULT_ENCRYPTION_KEY in .env}
+      SECURITY_OPERATOR_PASSWORD: ${SECURITY_OPERATOR_PASSWORD:?Set SECURITY_OPERATOR_PASSWORD in .env}
+      SECURITY_ADMIN_PASSWORD: ${SECURITY_ADMIN_PASSWORD:?Set SECURITY_ADMIN_PASSWORD in .env}
+      STORAGE_ROOT: /app/data
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      OCR_ENABLED: "true"
+      LLM_PROVIDER: mock
+    ports: [ "8080:8080" ]
+    volumes: [ "document-data:/app/data" ]
+    read_only: true
+    tmpfs: [ /tmp ]
+    security_opt: [ "no-new-privileges:true" ]
+volumes:
+  postgres-data:
+  document-data:

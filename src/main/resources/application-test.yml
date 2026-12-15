@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:docparser;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa.hibernate.ddl-auto: create-drop
+app:
+  vault.encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  storage.root: ./target/test-data
