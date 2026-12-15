@@ -24,6 +24,7 @@ app:
   processing.max-attempts: ${PROCESSING_MAX_ATTEMPTS:4}
   processing.retry-delays-seconds: ${PROCESSING_RETRY_DELAYS_SECONDS:5,15,45,120}
   llm.timeout-ms: ${LLM_TIMEOUT_MS:60000}
+  llm.low-confidence-threshold: ${LLM_LOW_CONFIDENCE_THRESHOLD:0.80}
 
 app.classification.eb-keywords: BESCOM,TANGEDCO,MSEDCL,TSSPDCL,electricity bill,consumer no,units consumed
 app.classification.structured-extensions: .csv,.xlsx,.xls,.json

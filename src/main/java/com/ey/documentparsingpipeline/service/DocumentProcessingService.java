@@ -15,12 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class DocumentProcessingService {
+    private static final int LLM_POLICY_VERSION = 1;
     private static final Logger logger = LogManager.getLogger(DocumentProcessingService.class);
 
     private final EncryptedFileStore files;
@@ -34,6 +36,8 @@ public class DocumentProcessingService {
     private final PipelineMetrics metrics;
     private final DocumentCheckpointService checkpoints;
     private final DocumentStageStateService stageState;
+    @Value("${app.llm.low-confidence-threshold:0.80}")
+    private double llmLowConfidenceThreshold = 0.80;
 
     public DocumentProcessingService(EncryptedFileStore encryptedFileStore,
                                      TextExtractionService textExtractionService, DocumentClassifier documentClassifier,
@@ -179,19 +183,107 @@ public class DocumentProcessingService {
 
     private void enrichWithLlm(ProcessingContext context) throws Exception {
         JavaType outputType = mapper.constructType(ProcessingStageArtifacts.Llm.class);
+        boolean classifyUnknown = context.classification.type() == DocumentType.UNKNOWN;
+        List<String> lowConfidenceFields = context.extractedFields.entrySet().stream()
+                .filter(entry -> entry.getValue().confidence() < llmLowConfidenceThreshold)
+                .map(Map.Entry::getKey).toList();
+        List<String> fieldsToRequest = fieldsForLlm(context.classification.type(), context.extractedFields, lowConfidenceFields);
+        boolean needed = classifyUnknown || !fieldsToRequest.isEmpty();
+        String taskInstruction = llmInstruction(classifyUnknown, fieldsToRequest);
+        String auditTask = classifyUnknown ? "CLASSIFY_AND_EXTRACT"
+                : lowConfidenceFields.isEmpty() ? "MISSING_FIELD_EXTRACTION" : "LOW_CONFIDENCE_EXTRACTION";
         context.llm = checkpoints.runStage(context.documentId, ProcessingStage.LLM_ENRICHMENT,
                 outputType, () -> {
-                    boolean needed = needsEnrichment(context.classification.type(), context.extractedFields);
-                    logger.info("LLM enrichment decision: documentId={}, needed={}, sensitivity={}, piiDetected={}",
-                            context.documentId, needed, context.effectiveSensitivity, context.hasPii);
+                    logger.info("LLM enrichment decision: documentId={}, needed={}, classifyUnknown={}, requestedFields={}, sensitivity={}, piiDetected={}",
+                            context.documentId, needed, classifyUnknown, fieldsToRequest,
+                            context.effectiveSensitivity, context.hasPii);
                     JsonNode response = null;
                     if (needed) {
-                        String idempotencyKey = context.documentId + ":" + ProcessingStage.LLM_ENRICHMENT;
+                        String idempotencyKey = context.documentId + ":" + ProcessingStage.LLM_ENRICHMENT + ":adaptive-v1";
                         response = gateway.enrich(context.documentId, context.effectiveSensitivity,
-                                context.redaction.redactedText(), context.hasPii, idempotencyKey).orElse(null);
+                                context.redaction.redactedText(), context.hasPii, idempotencyKey,
+                                taskInstruction, auditTask).orElse(null);
                     }
-                    return new ProcessingStageArtifacts.Llm(needed, response);
+                    return new ProcessingStageArtifacts.Llm(needed, response, LLM_POLICY_VERSION);
                 });
+        // Recompute checkpoints produced before adaptive classification/extraction was introduced.
+        if (context.llm.policyVersion() < LLM_POLICY_VERSION) {
+            stageState.deleteCheckpoint(context.documentId, ProcessingStage.LLM_ENRICHMENT);
+            context.llm = checkpoints.runStage(context.documentId, ProcessingStage.LLM_ENRICHMENT,
+                    outputType, () -> {
+                        JsonNode response = needed
+                                ? gateway.enrich(context.documentId, context.effectiveSensitivity,
+                                context.redaction.redactedText(), context.hasPii,
+                                context.documentId + ":" + ProcessingStage.LLM_ENRICHMENT + ":adaptive-v1",
+                                taskInstruction, auditTask).orElse(null)
+                                : null;
+                        return new ProcessingStageArtifacts.Llm(needed, response, LLM_POLICY_VERSION);
+                    });
+        }
+        applyLlmResult(context, classifyUnknown, fieldsToRequest);
+    }
+
+    private List<String> fieldsForLlm(DocumentType type, Map<String, FieldValue> fields,
+                                      List<String> lowConfidenceFields) {
+        LinkedHashSet<String> requested = new LinkedHashSet<>(lowConfidenceFields);
+        if (type == DocumentType.SALE_DEED && !fields.containsKey("consideration_in_words"))
+            requested.add("consideration_in_words");
+        if (type == DocumentType.PUBLIC_NOTICE && !fields.containsKey("summary"))
+            requested.add("summary");
+        if (type == DocumentType.EB_BILL) {
+            if (!fields.containsKey("units_consumed_kwh")) requested.add("units_consumed_kwh");
+            if (!fields.containsKey("total_amount")) requested.add("total_amount");
+        }
+        return List.copyOf(requested);
+    }
+
+    private String llmInstruction(boolean classifyUnknown, List<String> fieldsToRequest) {
+        if (classifyUnknown)
+            return "Classify this document and extract useful fields from the redacted document. "
+                    + "Return the best matching documentType, a concise summary, and relevant fields. "
+                    + "Use concise snake_case field names as JSON keys.";
+        return "Extract or verify only these fields from the redacted document: " + fieldsToRequest
+                + ". Use the exact requested field names as JSON keys. Return a concise summary and those field values; "
+                + "omit values that are not present.";
+    }
+
+    private void applyLlmResult(ProcessingContext context, boolean classifyUnknown, List<String> fieldsToRequest) {
+        JsonNode response = context.llm == null ? null : context.llm.response();
+        if (response == null) return;
+        if (classifyUnknown) {
+            String suggestedType = response.path("documentType").asText("").toUpperCase(Locale.ROOT);
+            try {
+                DocumentType type = DocumentType.valueOf(suggestedType);
+                if (type != DocumentType.UNKNOWN) {
+                    List<String> trace = new ArrayList<>(context.classification.trace());
+                    trace.add("llm_classified_redacted_text:" + type);
+                    context.classification = new ProcessingStageArtifacts.Classification(
+                            type, Sensitivity.RESTRICTED, trace);
+                    logger.info("LLM classification accepted: documentId={}, documentType={}, sensitivity={}",
+                            context.documentId, type, context.effectiveSensitivity);
+                }
+            } catch (IllegalArgumentException ignored) {
+                logger.info("LLM classification not accepted: documentId={}, suggestedType={}",
+                        context.documentId, suggestedType);
+            }
+        }
+        JsonNode fields = response.path("fields");
+        if (!fields.isObject()) return;
+        Set<String> replaceFields = new HashSet<>(fieldsToRequest);
+        var entries = fields.fields();
+        while (entries.hasNext()) {
+            Map.Entry<String, JsonNode> entry = entries.next();
+            if (!entry.getValue().isValueNode() || entry.getValue().isNull()) continue;
+            String name = entry.getKey().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+            String rawValue = entry.getValue().asText();
+            String value = isSensitiveField(name) && !isRedactionToken(rawValue)
+                    ? "[REDACTED]" : redactor.sanitizeGenerated(rawValue);
+            if (name.isBlank() || value.isBlank()) continue;
+            if (classifyUnknown || replaceFields.contains(name))
+                context.extractedFields.put(name, new FieldValue(value, 0.60, "llm"));
+            else
+                context.extractedFields.putIfAbsent("llm_" + name, new FieldValue(value, 0.60, "llm"));
+        }
     }
 
     private void validateDocument(ProcessingContext context) throws Exception {
@@ -211,23 +303,12 @@ public class DocumentProcessingService {
         boolean llmUsed = context.llmUsed();
         Map<String, FieldValue> finalFields = new LinkedHashMap<>(context.redaction.safeFields());
         if (llmUsed) {
-            JsonNode llmFields = context.llm.response().path("fields");
-            if (llmFields.isObject()) {
-                var entries = llmFields.fields();
-                while (entries.hasNext()) {
-                    Map.Entry<String, JsonNode> entry = entries.next();
-                    JsonNode valueNode = entry.getValue();
-                    if (!valueNode.isValueNode() || valueNode.isNull()) continue;
-                    String fieldName = entry.getKey().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
-                    String value = valueNode.asText();
-                    if (!fieldName.isBlank() && !value.isBlank())
-                        finalFields.putIfAbsent("llm_" + fieldName,
-                                new FieldValue(redactor.sanitizeGenerated(value), 0.6, "llm"));
-                }
-            }
+            context.extractedFields.forEach((name, value) -> {
+                if ("llm".equals(value.source())) finalFields.put(name, value);
+            });
             String summary = context.llm.response().path("summary").asText("");
             if (!summary.isBlank())
-                finalFields.put("llm_summary", new FieldValue(redactor.sanitizeGenerated(summary), 0.6, "llm"));
+                finalFields.put("llm_summary", new FieldValue(redactor.sanitizeGenerated(summary), 0.60, "llm"));
         }
 
         List<String> trace = new ArrayList<>(context.classification.trace());
@@ -279,14 +360,8 @@ public class DocumentProcessingService {
         return List.of("name", "address", "consumer_number", "seller", "buyer", "witness", "pan", "aadhaar", "phone", "email", "account", "survey").stream().anyMatch(lowercaseFieldName::contains);
     }
 
-    private boolean needsEnrichment(DocumentType type, Map<String, FieldValue> fields) {
-        if (type == DocumentType.STRUCTURED_DATA || type == DocumentType.UNKNOWN)
-            return false;
-        if (type == DocumentType.SALE_DEED) return !fields.containsKey("consideration_in_words");
-        if (type == DocumentType.PUBLIC_NOTICE) return !fields.containsKey("summary");
-        if (type == DocumentType.EB_BILL)
-            return !fields.containsKey("units_consumed_kwh") || !fields.containsKey("total_amount");
-        return false;
+    private boolean isRedactionToken(String value) {
+        return value.matches("^<[A-Z][A-Z0-9_]*_[0-9]+>$");
     }
 
     private double number(Map<String, FieldValue> fields, String key) {

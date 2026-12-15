@@ -1,0 +1,5 @@
+Monthly Consumption Statement
+Billing cycle: November 2026
+Name: Sample Resident
+Consumption: 245 kWh
+Amount Payable: Rs 1234.00

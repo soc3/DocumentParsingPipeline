@@ -22,7 +22,7 @@ public final class ProcessingStageArtifacts {
     public record Redaction(String redactedText, Map<String, FieldValue> safeFields, int vaultEntries) {
     }
 
-    public record Llm(boolean enrichmentNeeded, JsonNode response) {
+    public record Llm(boolean enrichmentNeeded, JsonNode response, int policyVersion) {
     }
 
     public record Validation(List<String> errors, List<String> warnings) {
