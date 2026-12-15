@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.extract;
 
-import com.ey.parser.constants.DocumentApiConstants;
+import com.ey.documentparsingpipeline.constants.DocumentApiConstants;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;

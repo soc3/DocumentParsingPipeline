@@ -1,9 +1,9 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.domain.DocumentEnums.DocumentType;
-import com.ey.parser.domain.DocumentEnums.Sensitivity;
-import com.ey.parser.domain.FieldValue;
-import com.ey.parser.privacy.PiiMatch;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.DocumentType;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Sensitivity;
+import com.ey.documentparsingpipeline.domain.FieldValue;
+import com.ey.documentparsingpipeline.privacy.PiiMatch;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.List;

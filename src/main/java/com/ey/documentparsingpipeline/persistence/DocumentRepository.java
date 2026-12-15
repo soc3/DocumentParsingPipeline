@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.persistence;
 
-import com.ey.parser.domain.DocumentEnums.Status;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Status;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

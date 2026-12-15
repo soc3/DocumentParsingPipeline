@@ -1,7 +1,7 @@
 package com.ey.documentparsingpipeline.extract.strategy;
 
-import com.ey.parser.constants.DocumentApiConstants;
-import com.ey.parser.extract.ExtractionOutput;
+import com.ey.documentparsingpipeline.constants.DocumentApiConstants;
+import com.ey.documentparsingpipeline.extract.ExtractionOutput;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;

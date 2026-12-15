@@ -1,7 +1,7 @@
 package com.ey.documentparsingpipeline.persistence;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
-import com.ey.parser.domain.DocumentEnums.StageStatus;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.StageStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 

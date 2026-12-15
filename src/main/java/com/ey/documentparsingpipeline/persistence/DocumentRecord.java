@@ -1,7 +1,7 @@
 package com.ey.documentparsingpipeline.persistence;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
-import com.ey.parser.domain.DocumentEnums.Status;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Status;
 import jakarta.persistence.*;
 
 import java.time.Instant;

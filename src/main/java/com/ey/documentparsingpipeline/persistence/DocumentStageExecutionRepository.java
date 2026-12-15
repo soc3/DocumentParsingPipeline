@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.persistence;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

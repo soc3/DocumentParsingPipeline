@@ -1,11 +1,11 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
-import com.ey.parser.domain.DocumentEnums.Status;
-import com.ey.parser.persistence.DocumentRecord;
-import com.ey.parser.persistence.DocumentRepository;
-import com.ey.parser.persistence.DocumentStageExecution;
-import com.ey.parser.persistence.DocumentStageExecutionRepository;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Status;
+import com.ey.documentparsingpipeline.persistence.DocumentRecord;
+import com.ey.documentparsingpipeline.persistence.DocumentRepository;
+import com.ey.documentparsingpipeline.persistence.DocumentStageExecution;
+import com.ey.documentparsingpipeline.persistence.DocumentStageExecutionRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

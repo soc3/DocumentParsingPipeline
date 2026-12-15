@@ -1,14 +1,14 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.domain.*;
-import com.ey.parser.domain.DocumentEnums.*;
-import com.ey.parser.extract.*;
-import com.ey.parser.extract.ExtractionOutput;
-import com.ey.parser.extract.strategy.TextExtractionService;
-import com.ey.parser.llm.LlmGateway;
-import com.ey.parser.persistence.DocumentRecord;
-import com.ey.parser.privacy.*;
-import com.ey.parser.validation.IndianNumberWords;
+import com.ey.documentparsingpipeline.domain.*;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.*;
+import com.ey.documentparsingpipeline.extract.*;
+import com.ey.documentparsingpipeline.extract.ExtractionOutput;
+import com.ey.documentparsingpipeline.extract.strategy.TextExtractionService;
+import com.ey.documentparsingpipeline.llm.LlmGateway;
+import com.ey.documentparsingpipeline.persistence.DocumentRecord;
+import com.ey.documentparsingpipeline.privacy.*;
+import com.ey.documentparsingpipeline.validation.IndianNumberWords;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

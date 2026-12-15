@@ -1,9 +1,9 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
-import com.ey.parser.domain.DocumentEnums.StageStatus;
-import com.ey.parser.persistence.DocumentStageExecution;
-import com.ey.parser.persistence.DocumentStageExecutionRepository;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.StageStatus;
+import com.ey.documentparsingpipeline.persistence.DocumentStageExecution;
+import com.ey.documentparsingpipeline.persistence.DocumentStageExecutionRepository;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;

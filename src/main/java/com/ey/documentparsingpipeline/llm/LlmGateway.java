@@ -1,9 +1,9 @@
 package com.ey.documentparsingpipeline.llm;
 
-import com.ey.parser.domain.DocumentEnums.Sensitivity;
-import com.ey.parser.persistence.*;
-import com.ey.parser.privacy.PiiDetector;
-import com.ey.parser.service.PipelineMetrics;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Sensitivity;
+import com.ey.documentparsingpipeline.persistence.*;
+import com.ey.documentparsingpipeline.privacy.PiiDetector;
+import com.ey.documentparsingpipeline.service.PipelineMetrics;
 import com.fasterxml.jackson.databind.*;
 import jakarta.annotation.PreDestroy;
 import org.apache.logging.log4j.LogManager;

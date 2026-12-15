@@ -1,7 +1,7 @@
 package com.ey.documentparsingpipeline.extract;
 
-import com.ey.parser.domain.DocumentEnums.DocumentType;
-import com.ey.parser.domain.FieldValue;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.DocumentType;
+import com.ey.documentparsingpipeline.domain.FieldValue;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

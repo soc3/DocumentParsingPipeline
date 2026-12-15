@@ -1,13 +1,13 @@
 package com.ey.documentparsingpipeline.api;
 
-import com.ey.parser.constants.DocumentApiConstants;
-import com.ey.parser.domain.DocumentEnums.Status;
-import com.ey.parser.persistence.DocumentRecord;
-import com.ey.parser.persistence.DocumentRepository;
-import com.ey.parser.privacy.RedactionService;
-import com.ey.parser.service.DocumentStageStateService;
-import com.ey.parser.service.EncryptedFileStore;
-import com.ey.parser.service.PipelineMetrics;
+import com.ey.documentparsingpipeline.constants.DocumentApiConstants;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.Status;
+import com.ey.documentparsingpipeline.persistence.DocumentRecord;
+import com.ey.documentparsingpipeline.persistence.DocumentRepository;
+import com.ey.documentparsingpipeline.privacy.RedactionService;
+import com.ey.documentparsingpipeline.service.DocumentStageStateService;
+import com.ey.documentparsingpipeline.service.EncryptedFileStore;
+import com.ey.documentparsingpipeline.service.PipelineMetrics;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;

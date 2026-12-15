@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.persistence.DocumentRecord;
+import com.ey.documentparsingpipeline.persistence.DocumentRecord;
 import jakarta.annotation.PreDestroy;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

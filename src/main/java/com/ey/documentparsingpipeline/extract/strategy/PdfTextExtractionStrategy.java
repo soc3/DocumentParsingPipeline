@@ -1,8 +1,8 @@
 package com.ey.documentparsingpipeline.extract.strategy;
 
-import com.ey.parser.constants.DocumentApiConstants;
-import com.ey.parser.extract.ExtractionOutput;
-import com.ey.parser.extract.OcrService;
+import com.ey.documentparsingpipeline.constants.DocumentApiConstants;
+import com.ey.documentparsingpipeline.extract.ExtractionOutput;
+import com.ey.documentparsingpipeline.extract.OcrService;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;

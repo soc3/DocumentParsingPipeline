@@ -1,0 +1,83 @@
+%PDF-1.4
+% synthetic sample
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1323 >>
+stream
+BT /F1 10 Tf 14 TL 52 752 Td
+(SYNTHETIC TEST DATA - NOT A REAL LEGAL INSTRUMENT) Tj
+T*
+(SALE DEED - LLM ENRICHMENT SAMPLE) Tj
+T*
+(Document Number: SRO/2026/009999) Tj
+T*
+(Registration Date: 2026-12-01) Tj
+T*
+(Sub Registrar Office: Bengaluru South) Tj
+T*
+(Seller: Asha Example) Tj
+T*
+(Seller Aadhaar: 123456789012 \(invalid synthetic test value\)) Tj
+T*
+(Seller PAN: ABCDE1234F \(synthetic test value\)) Tj
+T*
+(Buyer: Rohan Sample) Tj
+T*
+(Buyer Aadhaar: 111122223333 \(invalid synthetic test value\)) Tj
+T*
+(Property Address: 42 Sample Road, Fictional Nagar, Bengaluru 560001) Tj
+T*
+(Property Description: Survey No. 45/9, Plot 18, extent 1200 sq ft) Tj
+T*
+(Property Type: Mixed-use corner plot) Tj
+T*
+(Land Use: Residential with ground-floor retail) Tj
+T*
+(Road Access: 12 meter public road on the north side) Tj
+T*
+(Payment Terms: 20 percent advance and balance by bank transfer at registration) Tj
+T*
+(Sale Consideration: Rs 48,00,000) Tj
+T*
+(Consideration recorded in words: Rupees Forty Eight Lakh Only) Tj
+T*
+(Encumbrance Status: Clear as of 2026-11-20) Tj
+T*
+(Possession Terms: Vacant possession on registration) Tj
+T*
+(North Boundary: 12 meter public road) Tj
+T*
+(South Boundary: Plot 45/10) Tj
+T*
+(East Boundary: Municipal park) Tj
+T*
+(West Boundary: Internal access lane) Tj
+T*
+(Witness: Nikhil Placeholder) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000028 00000 n 
+0000000077 00000 n 
+0000000134 00000 n 
+0000000260 00000 n 
+0000000357 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1731
+%%EOF

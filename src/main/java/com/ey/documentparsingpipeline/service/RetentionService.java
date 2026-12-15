@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.persistence.*;
+import com.ey.documentparsingpipeline.persistence.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

@@ -1,7 +1,7 @@
 package com.ey.documentparsingpipeline.service;
 
-import com.ey.parser.domain.DocumentEnums.ProcessingStage;
-import com.ey.parser.persistence.*;
+import com.ey.documentparsingpipeline.domain.DocumentEnums.ProcessingStage;
+import com.ey.documentparsingpipeline.persistence.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,7 +88,7 @@ public class DocumentStageStateService {
         ProcessingStage stage = document.getCurrentStage();
         if (stage == null) {
             stage = executions.findByDocumentIdOrderById(documentId).stream()
-                    .filter(execution -> execution.getStatus() != com.ey.parser.domain.DocumentEnums.StageStatus.COMPLETED)
+                    .filter(execution -> execution.getStatus() != com.ey.documentparsingpipeline.domain.DocumentEnums.StageStatus.COMPLETED)
                     .map(DocumentStageExecution::getStage)
                     .findFirst()
                     .orElse(ProcessingStage.RESULT_PERSISTENCE);

@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.api;
 
-import com.ey.parser.constants.DocumentApiConstants;
+import com.ey.documentparsingpipeline.constants.DocumentApiConstants;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;

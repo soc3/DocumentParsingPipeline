@@ -1,6 +1,6 @@
 package com.ey.documentparsingpipeline.extract.strategy;
 
-import com.ey.parser.extract.ExtractionOutput;
+import com.ey.documentparsingpipeline.extract.ExtractionOutput;
 
 public interface TextExtractionStrategy {
     boolean supports(String lowercaseFilename);
